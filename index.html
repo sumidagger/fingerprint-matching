@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R307 Secure Fingerprint System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sensor-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .sensor-status.connected {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .sensor-status.disconnected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        main {
+            padding: 2rem 0;
+        }
+
+        .section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--gray-900);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-primary:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .progress-container {
+            background: var(--gray-50);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid var(--gray-200);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .finger-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .finger-item {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .finger-item.pending {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+
+        .finger-item.current {
+            background: var(--warning);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .finger-item.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .finger-item.failed {
+            background: var(--error);
+            color: white;
+        }
+
+        .result-card {
+            background: var(--gray-50);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--gray-300);
+        }
+
+        .result-card.success {
+            border-left-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .result-card.error {
+            border-left-color: var(--error);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .result-card.warning {
+            border-left-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .user-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: 0.5rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .user-details {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--gray-200);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .alert.info {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+
+        @media (max-width: 768px) {
+            .finger-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .user-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+            
+            .user-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    🔐 R307 Secure Fingerprint System
+                </div>
+                <div class="sensor-status disconnected" id="sensorStatus">
+                    <div class="status-dot"></div>
+                    <span>Checking sensor...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Global Alerts -->
+            <div class="alert" id="globalAlert"></div>
+
+            <!-- Navigation Tabs -->
+            <div class="section">
+                <div class="tabs">
+                    <button class="tab active" data-tab="enroll">10-Finger Enrollment</button>
+                    <button class="tab" data-tab="identify">Identify</button>
+                    <button class="tab" data-tab="verify">Verify</button>
+                    <button class="tab" data-tab="manage">User Management</button>
+                    <button class="tab" data-tab="stats">Statistics</button>
+                </div>
+
+                <!-- Enrollment Tab -->
+                <div class="tab-content active" id="enroll-tab">
+                    <h2 class="section-title">Complete 10-Finger Enrollment</h2>
+                    <p class="mb-4 text-gray-600">Enroll all 10 fingerprints for maximum security and flexibility. The system will guide you through each finger.</p>
+
+                    <div class="enrollment-form">
+                        <div class="form-group">
+                            <label class="form-label" for="enrollUsername">Username *</label>
+                            <input type="text" id="enrollUsername" class="form-input" placeholder="Enter unique username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="enrollFullName">Full Name</label>
+                            <input type="text" id="enrollFullName" class="form-input" placeholder="Enter full name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="enrollEmail">Email</label>
+                            <input type="email" id="enrollEmail" class="form-input" placeholder="Enter email address">
+                        </div>
+
+                        <button class="btn btn-primary" id="startEnrollmentBtn">
+                            Start 10-Finger Enrollment
+                        </button>
+                    </div>
+
+                    <!-- Enrollment Progress -->
+                    <div class="progress-container hidden" id="enrollmentProgress">
+                        <h3>Enrollment Progress</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="text-center mb-2">
+                            <span id="progressText">0/10 fingers enrolled</span>
+                        </div>
+                        
+                        <div class="finger-grid">
+                            <div class="finger-item pending" data-finger="1">Right Thumb</div>
+                            <div class="finger-item pending" data-finger="2">Right Index</div>
+                            <div class="finger-item pending" data-finger="3">Right Middle</div>
+                            <div class="finger-item pending" data-finger="4">Right Ring</div>
+                            <div class="finger-item pending" data-finger="5">Right Pinky</div>
+                            <div class="finger-item pending" data-finger="6">Left Pinky</div>
+                            <div class="finger-item pending" data-finger="7">Left Ring</div>
+                            <div class="finger-item pending" data-finger="8">Left Middle</div>
+                            <div class="finger-item pending" data-finger="9">Left Index</div>
+                            <div class="finger-item pending" data-finger="10">Left Thumb</div>
+                        </div>
+
+                        <div class="result-card" id="enrollmentStatus">
+                            <strong>Status:</strong> <span id="statusMessage">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Identify Tab -->
+                <div class="tab-content" id="identify-tab">
+                    <h2 class="section-title">Identify User</h2>
+                    <p class="mb-4 text-gray-600">Place any enrolled finger on the sensor to identify the user.</p>
+                    
+                    <button class="btn btn-primary" id="identifyBtn">Start Identification</button>
+                    
+                    <div class="loading hidden" id="identifyLoading">
+                        <div class="spinner"></div>
+                        <p>Place finger on sensor...</p>
+                    </div>
+                    
+                    <div class="result-card hidden" id="identifyResult"></div>
+                </div>
+
+                <!-- Verify Tab -->
+                <div class="tab-content" id="verify-tab">
+                    <h2 class="section-title">Verify User</h2>
+                    <p class="mb-4 text-gray-600">Verify a specific user by scanning any of their enrolled fingers.</p>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="verifyUsername">Username</label>
+                        <input type="text" id="verifyUsername" class="form-input" placeholder="Enter username to verify">
+                    </div>
+                    
+                    <button class="btn btn-primary" id="verifyBtn">Start Verification</button>
+                    
+                    <div class="loading hidden" id="verifyLoading">
+                        <div class="spinner"></div>
+                        <p>Place finger on sensor...</p>
+                    </div>
+                    
+                    <div class="result-card hidden" id="verifyResult"></div>
+                </div>
+
+                <!-- User Management Tab -->
+                <div class="tab-content" id="manage-tab">
+                    <h2 class="section-title">User Management</h2>
+                    <p class="mb-4 text-gray-600">Manage enrolled users and view their fingerprint status.</p>
+                    
+                    <button class="btn btn-secondary mb-4" id="refreshUsersBtn">Refresh Users</button>
+                    
+                    <div class="loading hidden" id="usersLoading">
+                        <div class="spinner"></div>
+                        <p>Loading users...</p>
+                    </div>
+                    
+                    <div class="user-list" id="usersList"></div>
+                </div>
+
+                <!-- Statistics Tab -->
+                <div class="tab-content" id="stats-tab">
+                    <h2 class="section-title">System Statistics</h2>
+                    <p class="mb-4 text-gray-600">Overview of system usage and performance.</p>
+                    
+                    <button class="btn btn-secondary mb-4" id="refreshStatsBtn">Refresh Statistics</button>
+                    
+                    <div class="loading hidden" id="statsLoading">
+                        <div class="spinner"></div>
+                        <p>Loading statistics...</p>
+                    </div>
+                    
+                    <div id="statsContent"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class R307System {
+            constructor() {
+                this.apiBase = 'http://localhost:8000';
+                this.currentEnrollment = null;
+                this.enrollmentInterval = null;
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.checkSensorStatus();
+                this.loadUsers();
+                
+                // Check sensor status periodically
+                setInterval(() => this.checkSensorStatus(), 5000);
+            }
+
+            bindEvents() {
+                // Tab switching
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => this.switchTab(e.target.dataset.tab));
+                });
+
+                // Enrollment
+                document.getElementById('startEnrollmentBtn').addEventListener('click', () => this.startEnrollment());
+
+                // Identification
+                document.getElementById('identifyBtn').addEventListener('click', () => this.startIdentification());
+
+                // Verification
+                document.getElementById('verifyBtn').addEventListener('click', () => this.startVerification());
+
+                // User management
+                document.getElementById('refreshUsersBtn').addEventListener('click', () => this.loadUsers());
+
+                // Statistics
+                document.getElementById('refreshStatsBtn').addEventListener('click', () => this.loadStatistics());
+            }
+
+            async checkSensorStatus() {
+                try {
+                    const response = await fetch(`${this.apiBase}/sensor/status`);
+                    const data = await response.json();
+                    
+                    const statusEl = document.getElementById('sensorStatus');
+                    const statusSpan = statusEl.querySelector('span');
+                    
+                    if (data.connected) {
+                        statusEl.className = 'sensor-status connected';
+                        statusSpan.textContent = 'Sensor Connected';
+                        this.sensorReconnectAttempts = 0; // Reset reconnect attempts
+                    } else {
+                        statusEl.className = 'sensor-status disconnected';
+                        statusSpan.textContent = 'Sensor Disconnected';
+                        
+                        // Try to reconnect automatically
+                        if (!this.sensorReconnectAttempts) {
+                            this.sensorReconnectAttempts = 0;
+                        }
+                        
+                        if (this.sensorReconnectAttempts < 3) {
+                            this.sensorReconnectAttempts++;
+                            statusSpan.textContent = `Reconnecting... (${this.sensorReconnectAttempts}/3)`;
+                            setTimeout(() => this.attemptReconnect(), 2000);
+                        }
+                    }
+                } catch (error) {
+                    const statusEl = document.getElementById('sensorStatus');
+                    statusEl.className = 'sensor-status disconnected';
+                    statusEl.querySelector('span').textContent = 'Connection Error';
+                }
+            }
+
+            async attemptReconnect() {
+                try {
+                    const response = await fetch(`${this.apiBase}/sensor/connect`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    
+                    if (response.ok) {
+                        this.checkSensorStatus(); // Recheck status after reconnect attempt
+                    }
+                } catch (error) {
+                    console.error('Reconnection failed:', error);
+                }
+            }
+
+            switchTab(tabName) {
+                // Update tab buttons
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.tab === tabName);
+                });
+
+                // Update tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.toggle('active', content.id === `${tabName}-tab`);
+                });
+
+                // Load data if needed
+                if (tabName === 'manage') {
+                    this.loadUsers();
+                } else if (tabName === 'stats') {
+                    this.loadStatistics();
+                }
+            }
+
+            showAlert(message, type = 'info', duration = 5000) {
+                const alert = document.getElementById('globalAlert');
+                alert.textContent = message;
+                alert.className = `alert show ${type}`;
+                
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                }, duration);
+            }
+
+            async startEnrollment() {
+                const username = document.getElementById('enrollUsername').value.trim();
+                const fullName = document.getElementById('enrollFullName').value.trim();
+                const email = document.getElementById('enrollEmail').value.trim();
+
+                if (!username) {
+                    this.showAlert('Please enter a username', 'error');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${this.apiBase}/users/enroll-complete`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, full_name: fullName, email })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        this.currentEnrollment = data.enrollment_id;
+                        this.showEnrollmentProgress();
+                        this.startEnrollmentTracking();
+                        this.showAlert('Enrollment started! Follow the instructions for each finger.', 'success');
+                    } else {
+                        throw new Error(data.detail || 'Enrollment failed');
+                    }
+                } catch (error) {
+                    this.showAlert(error.message, 'error');
+                }
+            }
+
+            showEnrollmentProgress() {
+                document.querySelector('.enrollment-form').style.display = 'none';
+                document.getElementById('enrollmentProgress').classList.remove('hidden');
+                
+                // Reset progress
+                this.updateProgress(0, 'Starting enrollment...');
+                document.querySelectorAll('.finger-item').forEach(item => {
+                    item.className = 'finger-item pending';
+                });
+            }
+
+            startEnrollmentTracking() {
+                if (this.enrollmentInterval) {
+                    clearInterval(this.enrollmentInterval);
+                }
+
+                this.enrollmentInterval = setInterval(async () => {
+                    await this.checkEnrollmentStatus();
+                }, 2000);
+            }
+
+            async checkEnrollmentStatus() {
+                if (!this.currentEnrollment) return;
+
+                try {
+                    const response = await fetch(`${this.apiBase}/users/enrollment-status/${this.currentEnrollment}`);
+                    const data = await response.json();
+
+                    if (data.status === 'completed') {
+                        this.finishEnrollment(data);
+                    } else if (data.status === 'failed' || data.status === 'error') {
+                        this.showEnrollmentError(data.message);
+                    } else if (data.status === 'enrolling') {
+                        this.updateEnrollmentProgress(data);
+                    }
+                } catch (error) {
+                    console.error('Error checking enrollment status:', error);
+                }
+            }
+
+            updateEnrollmentProgress(data) {
+                const completed = data.completed_fingers ? data.completed_fingers.length : 0;
+                const current = data.current_finger || 0;
+                
+                this.updateProgress(completed, data.message || 'Enrolling...');
+                
+                // Update finger grid
+                document.querySelectorAll('.finger-item').forEach((item, index) => {
+                    const fingerPos = index + 1;
+                    
+                    if (completed >= fingerPos) {
+                        item.className = 'finger-item completed';
+                    } else if (current === fingerPos) {
+                        item.className = 'finger-item current';
+                    } else {
+                        item.className = 'finger-item pending';
+                    }
+                });
+            }
+
+            updateProgress(completed, message) {
+                const percent = (completed / 10) * 100;
+                document.getElementById('progressFill').style.width = `${percent}%`;
+                document.getElementById('progressText').textContent = `${completed}/10 fingers enrolled`;
+                document.getElementById('statusMessage').textContent = message;
+            }
+
+            finishEnrollment(data) {
+                if (this.enrollmentInterval) {
+                    clearInterval(this.enrollmentInterval);
+                    this.enrollmentInterval = null;
+                }
+
+                const completed = data.total_enrolled || 0;
+                this.updateProgress(completed, `Enrollment completed! ${completed}/10 fingers enrolled.`);
+                
+                const statusCard = document.getElementById('enrollmentStatus');
+                statusCard.className = completed === 10 ? 'result-card success' : 'result-card warning';
+                
+                this.showAlert(`Enrollment completed with ${completed}/10 fingers`, completed === 10 ? 'success' : 'warning');
+                this.currentEnrollment = null;
+
+                // Show restart option
+                setTimeout(() => {
+                    document.querySelector('.enrollment-form').style.display = 'block';
+                    document.getElementById('enrollmentProgress').classList.add('hidden');
+                    this.clearEnrollmentForm();
+                }, 3000);
+            }
+
+            showEnrollmentError(message) {
+                if (this.enrollmentInterval) {
+                    clearInterval(this.enrollmentInterval);
+                    this.enrollmentInterval = null;
+                }
+
+                document.getElementById('enrollmentStatus').className = 'result-card error';
+                document.getElementById('statusMessage').textContent = message;
+                this.showAlert(message, 'error');
+                
+                this.currentEnrollment = null;
+            }
+
+            clearEnrollmentForm() {
+                document.getElementById('enrollUsername').value = '';
+                document.getElementById('enrollFullName').value = '';
+                document.getElementById('enrollEmail').value = '';
+            }
+
+            async startIdentification() {
+                const button = document.getElementById('identifyBtn');
+                const loading = document.getElementById('identifyLoading');
+                const result = document.getElementById('identifyResult');
+
+                button.disabled = true;
+                loading.classList.remove('hidden');
+                result.classList.add('hidden');
+
+                try {
+                    const response = await fetch(`${this.apiBase}/fingerprint/identify`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ max_attempts: 3 })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        const user = data.user_info;
+                        result.innerHTML = `
+                            <strong>User Identified!</strong><br>
+                            Username: ${user.username}<br>
+                            Full Name: ${user.full_name}<br>
+                            Finger: ${user.finger_name}<br>
+                            Confidence: ${user.confidence}%
+                        `;
+                        result.className = 'result-card success';
+                        this.showAlert('User identified successfully!', 'success');
+                    } else {
+                        result.innerHTML = `<strong>Identification Failed:</strong><br>${data.message}`;
+                        result.className = 'result-card error';
+                        this.showAlert('No matching fingerprint found', 'error');
+                    }
+
+                    result.classList.remove('hidden');
+                } catch (error) {
+                    result.innerHTML = `<strong>Error:</strong><br>${error.message}`;
+                    result.className = 'result-card error';
+                    result.classList.remove('hidden');
+                    this.showAlert('Identification failed', 'error');
+                } finally {
+                    button.disabled = false;
+                    loading.classList.add('hidden');
+                }
+            }
+
+            async startVerification() {
+                const username = document.getElementById('verifyUsername').value.trim();
+                
+                if (!username) {
+                    this.showAlert('Please enter a username', 'error');
+                    return;
+                }
+
+                const button = document.getElementById('verifyBtn');
+                const loading = document.getElementById('verifyLoading');
+                const result = document.getElementById('verifyResult');
+
+                button.disabled = true;
+                loading.classList.remove('hidden');
+                result.classList.add('hidden');
+
+                try {
+                    const response = await fetch(`${this.apiBase}/fingerprint/verify`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, max_attempts: 3 })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        result.innerHTML = `
+                            <strong>Verification Successful!</strong><br>
+                            Username: ${data.username}<br>
+                            Finger Used: ${data.finger_used}<br>
+                            Confidence: ${data.confidence}%
+                        `;
+                        result.className = 'result-card success';
+                        this.showAlert('User verified successfully!', 'success');
+                    } else {
+                        result.innerHTML = `<strong>Verification Failed:</strong><br>${data.message}`;
+                        result.className = 'result-card error';
+                        this.showAlert('Verification failed', 'error');
+                    }
+
+                    result.classList.remove('hidden');
+                } catch (error) {
+                    result.innerHTML = `<strong>Error:</strong><br>${error.message}`;
+                    result.className = 'result-card error';
+                    result.classList.remove('hidden');
+                    this.showAlert('Verification error', 'error');
+                } finally {
+                    button.disabled = false;
+                    loading.classList.add('hidden');
+                }
+            }
+
+            async loadUsers() {
+                const loading = document.getElementById('usersLoading');
+                const usersList = document.getElementById('usersList');
+
+                loading.classList.remove('hidden');
+                usersList.innerHTML = '';
+
+                try {
+                    const response = await fetch(`${this.apiBase}/users`);
+                    const data = await response.json();
+
+                    if (data.users && data.users.length > 0) {
+                        usersList.innerHTML = data.users.map(user => `
+                            <div class="user-item">
+                                <div class="user-info">
+                                    <div class="user-name">${user.username}</div>
+                                    <div class="user-details">
+                                        ${user.fingerprint_count}/10 fingers • 
+                                        Created: ${new Date(user.created_date).toLocaleDateString()} • 
+                                        Last: ${user.last_access ? new Date(user.last_access).toLocaleDateString() : 'Never'}
+                                    </div>
+                                </div>
+                                <div class="user-actions">
+                                    <button class="btn btn-secondary" onclick="r307System.viewUser('${user.username}')">
+                                        View Details
+                                    </button>
+                                    <button class="btn btn-danger" onclick="r307System.deleteUser('${user.username}')">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        usersList.innerHTML = '<p class="text-center">No users found. Start by enrolling a new user.</p>';
+                    }
+                } catch (error) {
+                    usersList.innerHTML = '<p class="text-center">Error loading users.</p>';
+                    this.showAlert('Error loading users', 'error');
+                } finally {
+                    loading.classList.add('hidden');
+                }
+            }
+
+            async viewUser(username) {
+                try {
+                    const response = await fetch(`${this.apiBase}/users/${username}`);
+                    const user = await response.json();
+
+                    if (response.ok) {
+                        const fingerDetails = user.fingerprints.map(fp => 
+                            `${fp.name}: Quality ${fp.quality_score}%`
+                        ).join('\n');
+
+                        alert(`User Details:
+Username: ${user.username}
+Full Name: ${user.full_name || 'Not provided'}
+Email: ${user.email || 'Not provided'}
+Created: ${new Date(user.created_date).toLocaleDateString()}
+Last Access: ${user.last_access ? new Date(user.last_access).toLocaleDateString() : 'Never'}
+Fingerprints: ${user.total_fingerprints}/10
+
+Enrolled Fingers:
+${fingerDetails || 'None'}`);
+                    } else {
+                        this.showAlert('User not found', 'error');
+                    }
+                } catch (error) {
+                    this.showAlert('Error loading user details', 'error');
+                }
+            }
+
+            async deleteUser(username) {
+                if (!confirm(`Are you sure you want to delete user "${username}" and all their fingerprints? This action cannot be undone.`)) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${this.apiBase}/users/${username}`, {
+                        method: 'DELETE'
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        this.showAlert(data.message, 'success');
+                        this.loadUsers(); // Refresh the list
+                    } else {
+                        this.showAlert(data.detail || 'Failed to delete user', 'error');
+                    }
+                } catch (error) {
+                    this.showAlert('Error deleting user', 'error');
+                }
+            }
+
+            async loadStatistics() {
+                const loading = document.getElementById('statsLoading');
+                const content = document.getElementById('statsContent');
+
+                loading.classList.remove('hidden');
+                content.innerHTML = '';
+
+                try {
+                    const response = await fetch(`${this.apiBase}/statistics`);
+                    const stats = await response.json();
+
+                    content.innerHTML = `
+                        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            <div class="stat-card" style="background: var(--gray-50); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">${stats.total_users}</div>
+                                <div style="color: var(--gray-600);">Total Users</div>
+                            </div>
+                            <div class="stat-card" style="background: var(--gray-50); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">${stats.total_fingerprints}</div>
+                                <div style="color: var(--gray-600);">Total Fingerprints</div>
+                            </div>
+                            <div class="stat-card" style="background: var(--gray-50); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">${stats.average_fingers_per_user}</div>
+                                <div style="color: var(--gray-600);">Avg Fingers/User</div>
+                            </div>
+                            <div class="stat-card" style="background: var(--gray-50); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">${stats.recent_activity_7_days}</div>
+                                <div style="color: var(--gray-600);">Recent Activity</div>
+                            </div>
+                            <div class="stat-card" style="background: var(--gray-50); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">${stats.success_rate_percentage}%</div>
+                                <div style="color: var(--gray-600);">Success Rate</div>
+                            </div>
+                        </div>
+                    `;
+                } catch (error) {
+                    content.innerHTML = '<p class="text-center">Error loading statistics.</p>';
+                    this.showAlert('Error loading statistics', 'error');
+                } finally {
+                    loading.classList.add('hidden');
+                }
+            }
+        }
+
+        // Initialize the system
+        const r307System = new R307System();
+    </script>
+</body>
+</html>
